@@ -308,7 +308,7 @@ class MainWindowTest(unittest.TestCase):
 
     def test_levels_reach_every_strip(self):
         vm = self.sandbox.vm
-        vm.strip[6].levels.prefader = (-20.0, -24.0, -200.0, -200.0, -200.0, -200.0, -200.0, -200.0)
+        vm.strip[6].levels.postfader = (-20.0, -24.0, -200.0, -200.0, -200.0, -200.0, -200.0, -200.0)
         pump(0.3)
         chat = self.window.strips["Chat"]
         self.assertEqual([meter._target_level for meter in chat.vu_meters], [-20.0, -24.0])

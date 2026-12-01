@@ -119,6 +119,7 @@ GATE_PRESET = dict(threshold=-50.0, attack=0.0, hold=500.0, release=1000.0)
 class FakeLevels:
     def __init__(self, channels):
         self.prefader = tuple([-200.0] * channels)
+        self.postfader = self.prefader
 
 
 class FakeDevice:

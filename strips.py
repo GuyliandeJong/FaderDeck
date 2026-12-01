@@ -943,7 +943,8 @@ class StripLevelWorker(QObject):
     def read_levels(self):
         try:
             for name, index in STRIPS.items():
-                pair = self._left_right(self.vm.strip[index].levels.prefader)
+                # After the fader: the bar shows what you hear, not the source.
+                pair = self._left_right(self.vm.strip[index].levels.postfader)
                 # VoiceMeeter's level cache refreshes more slowly than this
                 # timer, so most reads repeat the previous one.
                 if pair != self._last_levels.get(name):
