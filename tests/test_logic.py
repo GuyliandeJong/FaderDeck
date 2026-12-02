@@ -253,6 +253,16 @@ class ThemeTest(unittest.TestCase):
                 self.assertEqual(clean[key], wanted)
 
 
+class CollapsedResizeTest(unittest.TestCase):
+    def test_only_a_resizable_window_squeezed_below_its_frame_is_ignored(self):
+        resizable = core.WS_THICKFRAME
+        self.assertTrue(core.is_collapsed_resize(resizable, False, 0, 7, 978), "komorebi's crash")
+        self.assertFalse(core.is_collapsed_resize(resizable, False, 0, 820, 939))
+        self.assertFalse(core.is_collapsed_resize(resizable, True, 0, 160, 28), "minimised")
+        self.assertFalse(core.is_collapsed_resize(resizable, False, core.SWP_NOSIZE, 0, 0), "only moved")
+        self.assertFalse(core.is_collapsed_resize(0, False, 0, 80, 20), "a tooltip or popup")
+
+
 class MuteSoundTest(unittest.TestCase):
     def test_wave_header_points_at_the_samples(self):
         import ctypes

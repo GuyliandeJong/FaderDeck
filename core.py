@@ -435,9 +435,40 @@ class BackgroundJob(QObject):
         threading.Thread(target=run, daemon=True).start()
 
 
+WM_WINDOWPOSCHANGED = 0x0047
+WS_THICKFRAME = 0x00040000
+SWP_NOSIZE = 0x0001
+COLLAPSED_SIZE = 32  # px: less than a resizable window's own frame
+
+
+def is_collapsed_resize(style, iconic, flags, width, height):
+    """A resizable window squeezed below its own frame. Tiling window
+    managers (komorebi) can do this while skipping the minimum size; Qt then
+    works out a negative client size and aborts the program."""
+    return bool(
+        style & WS_THICKFRAME
+        and not iconic
+        and not flags & SWP_NOSIZE
+        and (width < COLLAPSED_SIZE or height < COLLAPSED_SIZE)
+    )
+
+
+class WINDOWPOS(ctypes.Structure):
+    _fields_ = [
+        ("hwnd", ctypes.wintypes.HWND),
+        ("hwndInsertAfter", ctypes.wintypes.HWND),
+        ("x", ctypes.c_int),
+        ("y", ctypes.c_int),
+        ("cx", ctypes.c_int),
+        ("cy", ctypes.c_int),
+        ("flags", ctypes.c_uint),
+    ]
+
+
 class HotkeyFilter(QAbstractNativeEventFilter):
     """Pass this application's own Windows messages to callbacks: global
-    hotkeys, and the request of a second start to show the window."""
+    hotkeys, and the request of a second start to show the window. It also
+    keeps Qt from seeing a window squeezed to nothing (is_collapsed_resize)."""
 
     def __init__(self, callback, show_callback=None, quit_callback=None):
         super().__init__()
@@ -453,6 +484,16 @@ class HotkeyFilter(QAbstractNativeEventFilter):
     def nativeEventFilter(self, event_type, message):
         if bytes(event_type) == b"windows_generic_MSG":
             msg = ctypes.wintypes.MSG.from_address(int(message))
+            if msg.message == WM_WINDOWPOSCHANGED and msg.lParam:
+                pos = WINDOWPOS.from_address(msg.lParam)
+                user32 = ctypes.windll.user32
+                if is_collapsed_resize(
+                    user32.GetWindowLongW(msg.hWnd, -16),  # GWL_STYLE
+                    user32.IsIconic(msg.hWnd),
+                    pos.flags, pos.cx, pos.cy,
+                ):
+                    log.warning(f"Ignored a resize to {pos.cx}x{pos.cy}")
+                    return True, 0
             if msg.message == WM_HOTKEY:
                 self.callback(int(msg.wParam))
                 return True, 0
