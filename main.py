@@ -39,7 +39,6 @@ from PySide6.QtWidgets import (
     QSizePolicy,
     QSystemTrayIcon,
     QTabWidget,
-    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -73,6 +72,7 @@ from core import (
     log,
     MIXER_CARD_MIN_HEIGHT,
     MOD_NOREPEAT,
+    outline_toggle_style,
     output_label,
     output_name,
     PANEL_BORDER,
@@ -87,6 +87,7 @@ from core import (
     setting_bool,
     setup_logging,
     SMALL_HEADING_STYLE,
+    STRIP_COLORS,
     STRIPS,
     VIRTUAL_OUTPUTS,
     VMEventBridge,
@@ -463,29 +464,15 @@ class MainWindow(QMainWindow):
 
     def _build_lower_panels(self):
         """Mic processing, setup profiles and the application lists."""
-        # Mic processing section. Keep it collapsed by default so the main
-        # mixer remains the visual focus, while advanced processing stays one click away.
-        self.processing_toggle = QToolButton()
-        self.processing_toggle.setText("Mic processing…")
-        self.processing_toggle.setToolTip(
-            "Open the compressor, gate and denoiser in a separate window"
-        )
+        # Mic processing and Mute stream sit on the Mic strip, under MUTE,
+        # SOLO and MONO (create_strips): they act on the microphone. The
+        # Processing button is lit while its window is open.
+        self.processing_toggle = QPushButton("Processing")
+        set_mono_icon(self.processing_toggle, "processing", 14)
         self.processing_toggle.setCheckable(True)
-        self.processing_toggle.setChecked(False)
-        self.processing_toggle.setToolButtonStyle(
-            Qt.ToolButtonStyle.ToolButtonTextOnly
-        )
-        self.processing_toggle.setSizePolicy(
-            QSizePolicy.Policy.Expanding,
-            QSizePolicy.Policy.Fixed,
-        )
         self.processing_toggle.setStyleSheet(
-            "QToolButton { background: #18232e; "
-            f"border: 1px solid {PANEL_BORDER}; "
-            "border-radius: 6px; padding: 8px; font-size: 15px; "
-            "font-weight: bold; text-align: left; }"
-            "QToolButton:hover { background: #1d2b38; }"
-            "QToolButton:checked { background: #1b2f3b; border-color: #35a7ff; }"
+            "QPushButton { padding: 2px 6px; }"
+            + outline_toggle_style(STRIP_COLORS["Mic"]["accent"])
         )
         self.processing_toggle.clicked.connect(self.toggle_processing)
 
@@ -501,16 +488,6 @@ class MainWindow(QMainWindow):
         lower_layout.setContentsMargins(0, 0, 0, 0)
         lower_layout.setSpacing(4)
 
-        self.processing_panel = QWidget()
-        self.processing_panel.setObjectName("processingPanel")
-        self.processing_panel.setStyleSheet(
-            "QWidget#processingPanel { background: #101820; "
-            f"border: 1px solid {PANEL_BORDER}; border-radius: 8px; }}"
-        )
-        self.processing_panel_layout = QVBoxLayout(self.processing_panel)
-        self.processing_panel_layout.setContentsMargins(5, 5, 5, 5)
-        self.processing_panel_layout.setSpacing(4)
-        self.processing_panel_layout.addWidget(self.processing_toggle)
         self.processing_tabs = QTabWidget()
         self.processing_tabs.setDocumentMode(True)
         self.processing_tabs.setVisible(False)
@@ -542,18 +519,6 @@ class MainWindow(QMainWindow):
         processing_wrapper_layout = QVBoxLayout(processing_wrapper)
         processing_wrapper_layout.setContentsMargins(0, 35, 0, 0)
         processing_wrapper_layout.setSpacing(6)
-        processing_wrapper_layout.addWidget(
-            self.processing_panel,
-            0,
-            Qt.AlignmentFlag.AlignTop,
-        )
-
-        # What the mic processing is doing, without opening its window.
-        self.processing_summary = QLabel("")
-        self.processing_summary.setStyleSheet(
-            "color: #aebdca; font-size: 11px; padding: 2px 4px;"
-        )
-        self.processing_panel_layout.addWidget(self.processing_summary)
 
         # Mute for the stream only. MONITOR lives in Settings, Microphone,
         # and on a hotkey.
@@ -561,7 +526,6 @@ class MainWindow(QMainWindow):
         # The microphone icon says what is muted: your voice, not the stream.
         set_mono_icon(self.stream_mute_button, "mic", 14)
         self.stream_mute_button.setCheckable(True)
-        self.stream_mute_button.setFixedHeight(26)
         self.stream_mute_button.setStyleSheet(
             "QPushButton { padding: 2px 6px; }"
             "QPushButton:checked { background: #54262c; "
@@ -570,7 +534,6 @@ class MainWindow(QMainWindow):
         self.stream_mute_button.clicked.connect(
             lambda _checked: self.toggle_stream_mute()
         )
-        self.processing_panel_layout.addWidget(self.stream_mute_button)
 
         self._build_profile_panel()
 
@@ -1010,6 +973,8 @@ class MainWindow(QMainWindow):
             )
 
             self.strips[name] = widget
+            if name == "Mic":
+                widget.add_tools(self.processing_toggle, self.stream_mute_button)
             if name in ApplicationControl.BUS_NAMES and PYCAW_AVAILABLE:
                 # Right-click on the channel's header.
                 action = QAction("Make this Windows' default output", widget.strip_header)
@@ -1399,7 +1364,8 @@ class MainWindow(QMainWindow):
             self.delete_profile(name)
 
     def update_processing_summary(self):
-        """Show each block's Amount under the button and its state on its tab."""
+        """Show each block's Amount on the button's tooltip and its state on
+        its tab."""
         blocks = (
             ("Compressor", "Compressor", self.compressor_control),
             ("Gate", "Gate", self.gate_control),
@@ -1423,8 +1389,9 @@ class MainWindow(QMainWindow):
             lines.append(f"{label}: {state}")
             if index < self.processing_tabs.count():
                 self.processing_tabs.setTabText(index, tab + mark)
-        self.processing_summary.setText("\n".join(lines))
-        self.processing_summary.setVisible(bool(lines))
+        self.processing_toggle.setToolTip(
+            "\n".join(["Compressor, gate and denoiser, in their own window.", *lines])
+        )
 
     # Mic processing presets: one preset holds the compressor, the gate and
     # the denoiser together, stored as JSON under "processing_presets".

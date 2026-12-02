@@ -1171,6 +1171,15 @@ class MainWindowTest(unittest.TestCase):
         self.window.window_settings.setValue("stream_bus", "A1,B2")
         self.assertEqual(self.window.stream_outputs_setting(), ["B2"])
 
+    def test_processing_and_mute_stream_sit_on_the_mic_strip(self):
+        window, mic = self.window, self.window.strips["Mic"]
+        self.assertEqual(mic.tools, [window.processing_toggle, window.stream_mute_button])
+        self.assertTrue(mic.isAncestorOf(window.processing_toggle))
+        window.set_compact(True)
+        self.assertTrue(window.processing_toggle.isHidden(), "compact keeps only MUTE")
+        window.set_compact(False)
+        self.assertFalse(window.stream_mute_button.isHidden())
+
     def test_mute_button_is_the_wide_one(self):
         self.window.resize(1000, 900)
         self.window.show()
@@ -1227,7 +1236,7 @@ class MainWindowTest(unittest.TestCase):
         window = self.window
         window.update_processing_summary()
         self.assertEqual(
-            window.processing_summary.text(),
+            window.processing_toggle.toolTip().split("\n", 1)[1],
             "Compressor: 3.1\nGate: 2.0\nDenoiser: 2.0",
         )
         self.assertEqual(window.processing_tabs.tabText(0), "Compressor")
@@ -1238,7 +1247,7 @@ class MainWindowTest(unittest.TestCase):
         window.denoiser_control._apply("knob", 0.0)
         window.update_processing_summary()
         self.assertEqual(
-            window.processing_summary.text(),
+            window.processing_toggle.toolTip().split("\n", 1)[1],
             "Compressor: bypassed\nGate: 2.0\nDenoiser: off",
         )
         self.assertEqual(window.processing_tabs.tabText(0), "Compressor \u00b7 BYPASSED")
@@ -1368,7 +1377,7 @@ class ProfileTest(unittest.TestCase):
         self.assertEqual((mic.gate.knob, mic.gate.threshold, mic.gate.hold), (2.0, -38.0, 120.0))
         self.assertEqual(window.profile_status.text(), "Loaded. Changed: Mic processing.")
         self.assertEqual(
-            window.processing_summary.text(),
+            window.processing_toggle.toolTip().split("\n", 1)[1],
             "Compressor: 3.1\nGate: 2.0\nDenoiser: 2.0",
         )
         self.assertTrue(window.compressor_control.amount_notice.isHidden())

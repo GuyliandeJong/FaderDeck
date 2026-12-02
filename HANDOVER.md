@@ -166,7 +166,7 @@ Each strip has a mute hotkey (`MUTE_HOTKEYS`); only the microphone's has a defau
 
 The fader's unit is 0.01 dB. One wheel notch moves 0.5 dB, Shift+wheel and the arrow keys 0.1 dB, Page Up/Down 1 dB.
 
-`update_processing_summary()` shows each block's Amount under the MIC PROCESSING button and marks a bypassed or switched-off block on its tab. It reads three values per change event; the full panels are still only synchronized while their window is open.
+`update_processing_summary()` shows each block's Amount on the tooltip of the Mic strip's Processing button (which sits with Mute stream under MUTE, SOLO and MONO, `StripWidget.add_tools`) and marks a bypassed or switched-off block on its tab. It reads three values per change event; the full panels are still only synchronized while their window is open.
 
 `FaderDeck.exe --quit` (and `python main.py --quit`) asks the running instance to quit through a registered window message, handled like the tray's Quit.
 

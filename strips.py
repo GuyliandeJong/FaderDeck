@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QPushButton,
+    QSizePolicy,
     QSlider,
     QVBoxLayout,
     QWidget,
@@ -342,7 +343,24 @@ class StripWidget(QWidget):
             button_layout
         )
 
+        # The Mic's own buttons (Processing, Mute stream), added by the window.
+        self.tools = []
+        self.tools_layout = QHBoxLayout()
+        self.tools_layout.setContentsMargins(0, 5, 0, 0)
+        self.tools_layout.setSpacing(5)
+        layout.addLayout(self.tools_layout)
+
         layout.addSpacing(8)
+
+    def add_tools(self, *buttons):
+        """A row of extra buttons under MUTE, SOLO and MONO."""
+        for button in buttons:
+            button.setFixedHeight(MIXER_BUTTON_HEIGHT)
+            # Share the strip's width, so the Mic strip is no wider than the rest.
+            button.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+            button.setVisible(not self.compact)
+            self.tools_layout.addWidget(button, 1)
+        self.tools.extend(buttons)
 
     def _build_routing(self, accent, layout):
         """The A1-B3 routing buttons."""
@@ -412,6 +430,7 @@ class StripWidget(QWidget):
             self.source_label,
             self.solo_button,
             self.mono_button,
+            *self.tools,
             self.routing_title,
             *(self.route_buttons[output] for output in self.visible_routes),
         ):

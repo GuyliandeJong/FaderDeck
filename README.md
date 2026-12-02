@@ -133,7 +133,7 @@ Save your whole setup under a name and load it again with one click: gain, mute,
 - **Mute indicator**: a small badge on screen while you are muted, red for muted and orange when only the stream does not hear you; drag it where you want it. Off by default (Settings, Microphone)
 - **Sound check**: record five seconds of your voice with the mic processing applied, as voice chat and your stream hear it, and hear it back (Settings, Microphone)
 
-Monitor is a button in Settings, Microphone, under the microphone input. Mute stream is a button under Mic Processing. Both are also in the tray menu and on the phone remote, and Mute stream has a hotkey. Choose under Settings, Microphone which output you monitor on and which one your stream hears. Mute stream only works when your stream software takes the microphone from an output of its own: in OBS, use VoiceMeeter Out B2 for the microphone and keep B1 for your call program (see Stream Mix for a full setup).
+Monitor is a button in Settings, Microphone, under the microphone input. Mute stream is a button on the Mic channel, next to Processing (which opens Mic Processing). Both are also in the tray menu and on the phone remote, and Mute stream has a hotkey. Choose under Settings, Microphone which output you monitor on and which one your stream hears. Mute stream only works when your stream software takes the microphone from an output of its own: in OBS, use VoiceMeeter Out B2 for the microphone and keep B1 for your call program (see Stream Mix for a full setup).
 
 ![Microphone settings](screenshots/settings-microphone.png)
 
@@ -213,7 +213,7 @@ Hiding is per channel: an application can be hidden on Game and still be visible
 
 ### Microphone Processing
 
-FaderDeck provides direct control over VoiceMeeter's microphone processing.
+FaderDeck provides direct control over VoiceMeeter's microphone processing. Click **Processing** on the Mic channel to open it; hover the button to see each block's amount.
 
 ![Mic Processing window](screenshots/mic-processing.png)
 
