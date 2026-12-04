@@ -69,6 +69,7 @@ from core import (
     HotkeyFilter,
     HOTKEYS,
     load_voicemeeterlib,
+    plain_dll_path,
     log,
     MIXER_CARD_MIN_HEIGHT,
     MOD_NOREPEAT,
@@ -819,7 +820,8 @@ class MainWindow(QMainWindow):
                     pdirty=True,
                 )
 
-            self.vm.login()
+            with plain_dll_path():  # login may start VoiceMeeter
+                self.vm.login()
             self._logged_in = True
 
             if self.vm_observer is None:

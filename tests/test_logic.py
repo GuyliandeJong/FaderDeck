@@ -253,6 +253,26 @@ class ThemeTest(unittest.TestCase):
                 self.assertEqual(clean[key], wanted)
 
 
+class PlainDllPathTest(unittest.TestCase):
+    def test_the_exe_lifts_its_dll_folder_while_voicemeeter_may_start(self):
+        calls = []
+        saved = {name: getattr(core.sys, name, None) for name in ("frozen", "_MEIPASS")}
+        core.sys.frozen, core.sys._MEIPASS = True, r"C:\Temp\_MEI123"
+        try:
+            with core.plain_dll_path(calls.append):
+                self.assertEqual(calls, [None], "lifted while starting")
+            self.assertEqual(calls, [None, r"C:\Temp\_MEI123"], "put back for FaderDeck")
+        finally:
+            for name, value in saved.items():
+                if value is None:
+                    delattr(core.sys, name)
+                else:
+                    setattr(core.sys, name, value)
+        with core.plain_dll_path(calls.append):
+            pass
+        self.assertEqual(len(calls), 2, "from source: nothing to do")
+
+
 class CollapsedResizeTest(unittest.TestCase):
     def test_only_a_resizable_window_squeezed_below_its_frame_is_ignored(self):
         resizable = core.WS_THICKFRAME

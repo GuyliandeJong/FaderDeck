@@ -1,6 +1,7 @@
 """Shared basics: logging, settings, VoiceMeeter detection, channels and
 outputs, hotkeys, the single running instance and common styles."""
 
+import contextlib
 import sys
 import ctypes
 import ctypes.wintypes
@@ -134,6 +135,28 @@ def voicemeeter_install_state():
     if "voicemeeter8.exe" in names or "voicemeeter8x64.exe" in names:
         return "potato"
     return "other"
+
+
+@contextlib.contextmanager
+def plain_dll_path(set_dll_directory=None):
+    """Lift the one-file EXE's DLL folder while a program may be started.
+
+    voicemeeterlib's login starts VoiceMeeter when it is not running, from
+    this process. A program started then inherits the unpacked folder as
+    its DLL folder: VoiceMeeter loaded VCRUNTIME140.dll from there and held
+    it, so the folder could not be removed when FaderDeck quit ("Failed to
+    remove temporary directory")."""
+    bundle = getattr(sys, "_MEIPASS", None)
+    if not getattr(sys, "frozen", False) or not bundle:
+        yield
+        return
+    if set_dll_directory is None:
+        set_dll_directory = ctypes.windll.kernel32.SetDllDirectoryW
+    set_dll_directory(None)
+    try:
+        yield
+    finally:
+        set_dll_directory(bundle)
 
 
 def load_voicemeeterlib():
