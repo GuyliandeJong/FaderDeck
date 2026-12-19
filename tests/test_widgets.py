@@ -306,6 +306,21 @@ class MainWindowTest(unittest.TestCase):
         window.check_connection()
         self.assertTrue(window.connected)
 
+    def test_login_that_times_out_is_logged_out_before_the_retry(self):
+        window, vm = self.window, self.sandbox.vm
+        self.sandbox.running = False
+        window.check_connection()
+        vm.fail_after_login = True
+        self.sandbox.running = True
+        window.check_connection()
+        window.check_connection()
+        self.assertFalse(window.connected)
+        self.assertFalse(vm.logged_in)
+        vm.fail_after_login = False
+        window.check_connection()
+        window.check_connection()
+        self.assertTrue(window.connected)
+
     def test_levels_reach_every_strip(self):
         vm = self.sandbox.vm
         vm.strip[6].levels.postfader = (-20.0, -24.0, -200.0, -200.0, -200.0, -200.0, -200.0, -200.0)

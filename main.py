@@ -820,9 +820,11 @@ class MainWindow(QMainWindow):
                     pdirty=True,
                 )
 
+            # Set first: login can fail after the DLL logged in (timeout while
+            # VoiceMeeter starts). Without a logout, every retry returns -2.
+            self._logged_in = True
             with plain_dll_path():  # login may start VoiceMeeter
                 self.vm.login()
-            self._logged_in = True
 
             if self.vm_observer is None:
                 self.vm_observer = VMObserver(self.vm_bridge)

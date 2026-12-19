@@ -203,6 +203,7 @@ class FakeVM:
         self.thread_running = False
         self.logins = 0
         self.fail_login = False
+        self.fail_after_login = False
         self.params = {}  # what get() reads, such as "Patch.OutA2[0]"
 
     def get(self, param):
@@ -213,6 +214,8 @@ class FakeVM:
             raise RuntimeError("VoiceMeeter is not running")
         self.logged_in = True
         self.logins += 1
+        if self.fail_after_login:  # logged in, then timed out
+            raise RuntimeError("Timeout logging into the api")
 
     def logout(self):
         self.logged_in = False
